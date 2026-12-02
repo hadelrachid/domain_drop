@@ -74,6 +74,8 @@ class Plugin extends AbstractPlugin implements OsExtensionInterface
         $os->listenHook('theme.blocks.register');
         $os->listenHook('flexbuilder.register_blocks');
         $os->listenHook('shortcodes.register');
+        $os->listenHook('seo.sitemap.collect');
+        $os->listenHook('seo.merchant_feed.collect');
     }
 
     public function osBoot(OsRuntimeInterface $runtime): void
@@ -919,6 +921,94 @@ class Plugin extends AbstractPlugin implements OsExtensionInterface
                     return "<div style='text-align:center; padding:30px; background:rgba(255,255,255,0.03); border-radius:8px; color:#8c8f94;'>Vitrine Dropshipping em configuração.</div>";
                 }
             });
+        });
+
+        // 8. Contribui vitrine, categorias e produtos publicados para o /sitemap.xml
+        $runtime->onHook('seo.sitemap.collect', function (array $entries, string $baseUrl = '') use ($runtime): array {
+            try {
+                $base = rtrim($baseUrl, '/');
+                if ($base === '') {
+                    return $entries;
+                }
+                $entries[] = [
+                    'loc'        => $base . '/loja',
+                    'changefreq' => 'daily',
+                    'priority'   => '0.9',
+                ];
+
+                $repo = $runtime->make(DropshipCatalogRepositoryInterface::class);
+                $products = $repo->list(['status' => 'published', 'sort' => 'updated_desc'], 5000);
+                $categories = [];
+
+                foreach ($products as $product) {
+                    $slug = trim((string)($product->slug ?? ''), '/');
+                    if ($slug !== '') {
+                        $entries[] = [
+                            'loc'        => $base . '/produto/' . rawurlencode($slug),
+                            'lastmod'    => (string)($product->updatedAt ?? ($product->createdAt ?? '')),
+                            'changefreq' => 'daily',
+                            'priority'   => '0.8',
+                        ];
+                    }
+                    $cat = trim((string)($product->category ?? ''));
+                    if ($cat !== '' && !isset($categories[$cat])) {
+                        $categories[$cat] = true;
+                        $entries[] = [
+                            'loc'        => $base . '/loja?cat=' . rawurlencode($cat),
+                            'changefreq' => 'weekly',
+                            'priority'   => '0.7',
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {
+                // Isolamento gracioso
+            }
+            return $entries;
+        });
+
+        // 9. Contribui produtos ativos (preço > 0 + imagem HTTPS) para o /feed/google-shopping.xml
+        $runtime->onHook('seo.merchant_feed.collect', function (array $items, string $baseUrl = '') use ($runtime): array {
+            try {
+                $base = rtrim($baseUrl, '/');
+                if ($base === '') {
+                    return $items;
+                }
+                $repo = $runtime->make(DropshipCatalogRepositoryInterface::class);
+                $products = $repo->list(['status' => 'published', 'sort' => 'updated_desc'], 5000);
+
+                foreach ($products as $product) {
+                    $price = (float)($product->salePriceBrl ?? 0.0);
+                    $slug = trim((string)($product->slug ?? ''), '/');
+                    $images = is_array($product->images ?? null) ? array_values(array_filter(array_map('strval', $product->images))) : [];
+                    $image = trim((string)($images[0] ?? ($product->mainImageUrl ?? '')));
+
+                    if ($price <= 0 || $slug === '' || !preg_match('#^https://#i', $image)) {
+                        continue;
+                    }
+
+                    $productId = trim((string)($product->aliexpressId ?? ''));
+                    if ($productId === '') {
+                        $productId = (string)($product->id ?? '');
+                    }
+
+                    $items[] = [
+                        'id'           => $productId,
+                        'title'        => (string)($product->title ?? ''),
+                        'description'  => strip_tags((string)($product->description ?? '')),
+                        'link'         => $base . '/produto/' . rawurlencode($slug),
+                        'image_link'   => $image,
+                        'availability' => 'in_stock',
+                        'price'        => $price,
+                        'currency'     => 'BRL',
+                        'condition'    => 'new',
+                        'brand'        => 'Loja Oficial',
+                        'product_type' => (string)($product->category ?? ''),
+                    ];
+                }
+            } catch (Throwable $e) {
+                // Isolamento gracioso
+            }
+            return $items;
         });
     }
 }
