@@ -1,4 +1,4 @@
-# DomainDrop (`v2.10.21`)
+# DomainDrop (`v2.11.11`)
 
 > Extensão oficial **Estável e Homologada** para o ecossistema **[Domain-System OS](https://github.com/hadelrachid/domain-system)**.
 
@@ -6,8 +6,14 @@ Motor autônomo de dropshipping com arquitetura **SOLID**, integrado à API ofic
 
 ---
 
-## ✨ Principais Recursos (`v2.10.21`)
+## ✨ Principais Recursos (`v2.11.11`)
 
+- **Sincronização Oficial de Preços 24h (Zero Scraping):**
+  - Consulta direta à API oficial do AliExpress (`aliexpress.ds.product.get` em `BRL`), com atualização em lote via botão **🔄 Update Preços** (fila com barra de progresso em tempo real) e script agendável `bin/sync_prices.php` com trava `flock`, recálculo de markup configurado e pausa automática (`draft`) para itens sem estoque.
+- **Descontos Promocionais Controláveis ("De / Por"):**
+  - Defina descontos promocionais (`-10%`, `-12%`, `-15%`, `-20%` ou percentual livre) diretamente no modal de preço, com preview ao vivo de lucro/margem e reflexo automático no `rachidd_store` (Home), `/loja` e `/produto/{slug}` (~~De: R$ X~~, `-Y% OFF` e `Poupe R$ Z`).
+- **Pós-Venda, Disputas em 2 Pernas & Logística Reversa (RMA):**
+  - Área do cliente `/meus-pedidos` com tabela responsiva e abertura individual de disputa (`/meus-pedidos/disputa/{orderRef}` com proteção anti-IDOR), painel administrativo de mediação em 2 pernas (Cliente + Fornecedor AliExpress), devolução/RMA com rastreio e reembolso total ou parcial em 1 clique via Mercado Pago.
 - **Arquitetura SOLID & Linha de Montagem (`ProductAssemblyLine`):**
   - Mineração e normalização de catálogo estruturadas em estações especializadas (`CandidateNormalizationStation`, `CatalogPackagingStation`, `LinkProductScraperService`).
   - Controladores administrativos decompostos por Responsabilidade Única (SRP): `DropshipOAuthAdminController`, `DropshipMediaAdminController` e `DropshipOrderAdminController`, orquestrados via Façade em `DropshipAdminController`.
@@ -28,7 +34,7 @@ Motor autônomo de dropshipping com arquitetura **SOLID**, integrado à API ofic
 
 - **Domain-System OS (CockPit)** versão 2.9 ou superior.
 - **PHP 8.2+** com extensões nativas `pdo`, `curl`, `json` e `zip` habilitadas (arquitetura zero dependências externas).
-- **DomainCommerce (`v2.8.8+`)** para liquidação financeira via Pix, Cartão, PayPal e Stripe.
+- **DomainCommerce (`v2.10.7+`)** para liquidação financeira via Pix, Cartão, PayPal, Stripe e reembolsos 1-clique.
 
 ---
 
