@@ -1,4 +1,4 @@
-# DomainDrop (`v2.11.11`)
+# DomainDrop (`v2.10.21`)
 
 > Official **Stable & Certified** extension for the **[Domain-System OS](https://github.com/hadelrachid/domain-system)** ecosystem.
 
@@ -6,14 +6,8 @@ Autonomous dropshipping engine built on **SOLID** architecture, integrated with 
 
 ---
 
-## ✨ Key Features (`v2.11.11`)
+## ✨ Key Features (`v2.10.21`)
 
-- **Official-API 24h Price Sync (Zero Scraping):**
-  - Strictly uses the official AliExpress API (`aliexpress.ds.product.get` in `BRL`), featuring a 1-click **🔄 Update Preços** live progress queue in the admin dashboard and a cron-ready `bin/sync_prices.php` runner with `flock`, configured markup calculation, and automatic `draft` pause when out of stock.
-- **Controllable Promotional Discounts ("Was / Now"):**
-  - Configure strikethrough promotional discounts (`-10%`, `-12%`, `-15%`, `-20%` or custom %) inside the price modal with live profit/margin preview, automatically reflected across `rachidd_store` Home cards, `/loja`, and `/produto/{slug}`.
-- **2-Leg Disputes, Reverse Logistics (RMA) & 1-Click Refunds:**
-  - Customer `/meus-pedidos` dashboard with per-order anti-IDOR dispute page (`/meus-pedidos/disputa/{orderRef}`), 2-leg admin mediation panel (Customer + AliExpress Supplier), full RMA return tracking, and 1-click full/partial Mercado Pago refunds via `DomainCommerce`.
 - **SOLID Architecture & Assembly Line (`ProductAssemblyLine`):**
   - Modular catalog mining and normalization pipeline (`CandidateNormalizationStation`, `CatalogPackagingStation`, `LinkProductScraperService`).
   - Admin controllers decomposed by Single Responsibility Principle (SRP): `DropshipOAuthAdminController`, `DropshipMediaAdminController`, and `DropshipOrderAdminController`, coordinated via a backwards-compatible Façade in `DropshipAdminController`.
@@ -34,7 +28,7 @@ Autonomous dropshipping engine built on **SOLID** architecture, integrated with 
 
 - **Domain-System OS (CockPit)** version 2.9 or higher.
 - **PHP 8.2+** with native `pdo`, `curl`, `json`, and `zip` extensions enabled (zero external dependencies).
-- **DomainCommerce (`v2.10.7+`)** for multi-gateway checkout settlement (Pix, Cards, PayPal, Stripe) and 1-click refunds.
+- **DomainCommerce (`v2.8.8+`)** for multi-gateway checkout settlement (Pix, Cards, PayPal, Stripe).
 
 ---
 
